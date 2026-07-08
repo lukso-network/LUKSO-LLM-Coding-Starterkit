@@ -39,18 +39,19 @@ engines are available, use both; and route each subtask to the model tier that
 earns its cost. In short (`ORCHESTRATION.md` has the full playbook):
 
 - **Always the newest version, never a pinned old one** — today Claude Fable 5 /
-  Opus 4.8 / Sonnet 5 and Codex GPT-5.5, adopting newer releases (GPT-5.6, a
-  future Opus, …) automatically as they ship.
+  Opus 4.8 / Sonnet 5 and Codex GPT-5.5. When GPT-5.6 Sol / Terra or newer
+  models ship, verify their exact IDs live and adopt them automatically.
 - **Use both engines when both are installed** (`command -v claude`,
-  `command -v codex`). Drive with the one you're in; reach for the other as an
-  independent second engine for hard bugs, cross-checks, and parallel work.
-  `codex exec "<prompt>"` is the portable headless hand-off (run Codex on
-  `gpt-5.5` at high reasoning, xhigh for the hardest work); `codex review` is a
-  ready-made review pass. Both engines read `AGENTS.md`, so context carries over.
-- **Fable 5 orchestrates** (`claude-fable-5`) — planning, hardest reasoning, final
-  call — and delegates the volume to **Sonnet 5** (most implementation, plus
-  mechanical bulk work at low effort) and **Opus 4.8** (architecture / tricky
-  bugs / adversarial review).
+  `command -v codex`). Drive with the one you're in, but for non-trivial or
+  risky work bring in the other engine for implementation slices, diagnosis, or
+  adversarial review. Starting in Claude or Codex should not change the quality
+  bar. Both engines read `AGENTS.md`, so context carries over.
+- **Fable 5 orchestrates** (`claude-fable-5`) by default. GPT-5.6 Sol
+  becomes eligible once available and verified. Real coding goes to Opus 4.8 or
+  the strongest verified GPT worker for the task; Claude stays the default for
+  frontend design. Sonnet 5 is only for low-effort bulk work.
+- **Opposite-engine review is mandatory for important work:** if GPT/Codex
+  implemented, Opus reviews; if Claude/Opus implemented, Codex reviews.
 - **Token-efficient by design:** scout cheap and delegate heavy, match each
   subtask to the cheapest tier that does it well, dial `effort` down on
   mechanical stages, and spend premium tiers only where they change the outcome.

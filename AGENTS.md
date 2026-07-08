@@ -37,21 +37,28 @@ where it earns its cost. `ORCHESTRATION.md` is the full playbook; the short
 version:
 
 - **Always use the newest version of each model — never pin an old one.** Today
-  that's Claude **Fable 5 / Opus 4.8 / Sonnet 5** and Codex **GPT-5.5**; adopt
-  newer releases (GPT-5.6, a future Opus, etc.) automatically as they ship.
+  that's Claude **Fable 5 / Opus 4.8 / Sonnet 5** and Codex **GPT-5.5**. When
+  OpenAI ships **GPT-5.6 Sol / Terra** or newer, verify the exact model IDs live
+  and adopt them automatically.
 - **Use both engines when both are installed.** Check with `command -v claude`
   and `command -v codex`. Drive with whichever tool you're running inside, and
-  reach for the other (Claude Code ⇄ OpenAI Codex CLI) as an independent second
-  engine for hard bugs, cross-checks, and parallel workstreams. Both read
+  bring in the other (Claude Code ⇄ OpenAI Codex CLI) whenever the task is
+  non-trivial, risky, or benefits from independent judgement. The entrypoint
+  must not decide the quality bar: Claude-started work should call Codex when
+  needed, and Codex-started work should call Claude when needed. Both read
   `AGENTS.md`, so a hand-off keeps the same context. `codex exec "<prompt>"` is
   the portable headless call; `codex review` is a ready-made review pass. Run
   Codex on the latest GPT (`gpt-5.5`) at **high** reasoning, **xhigh** for the
   hardest cross-checks (`-c model_reasoning_effort="xhigh"`).
 - **Route by difficulty, not habit.** Orchestrate with **Fable 5**
-  (`claude-fable-5`) — planning, the hardest reasoning, the final call — and
-  delegate the volume: **Sonnet 5** (`claude-sonnet-5`) for most implementation
-  and high-volume mechanical work at low effort, **Opus 4.8**
-  (`claude-opus-4-8`) for architecture / tricky bugs / adversarial review.
+  (`claude-fable-5`) now, or **GPT-5.6 Sol** once it is available and verified.
+  Use **Opus 4.8** or the strongest verified **GPT-5.6 Terra / Sol** worker for
+  coding/default worker duties depending on the task. Use Claude for frontend
+  design and UX work unless the user explicitly asks otherwise. Keep **Sonnet
+  5** (`claude-sonnet-5`) only for low-effort bulk work.
+- **Always cross-check with the opposite engine.** If Claude/Opus implements,
+  Codex reviews; if GPT/Codex implements, Opus reviews. The second engine is an
+  independent adversarial pass, not a rubber stamp.
 - **Be token-efficient without lowering quality.** Scout cheap and delegate
   heavy; match each subtask to the cheapest tier that does it well; turn `effort`
   down on mechanical stages and up only on the hard verify/judge; hand off
