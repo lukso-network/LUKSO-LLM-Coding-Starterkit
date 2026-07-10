@@ -3,8 +3,10 @@
 Portable, tool-agnostic guidance for AI coding assistants working in any LUKSO
 repo. Codex reads this file natively; Claude Code loads it via an import from
 `CLAUDE.md`. This file is generic and safe to copy into any repo.
-Project-specific rules (stack, conventions, gotchas) belong in `CLAUDE.md` under
-"This repo" and take precedence over anything below.
+Project-specific rules (stack, conventions, gotchas) belong under `## This repo`
+in this file so Codex and Claude receive the same instructions. Keep
+`CLAUDE.md` for its import and any genuinely Claude-only rules. The project
+section takes precedence over the portable baseline.
 
 ## How you work
 
@@ -32,44 +34,70 @@ Project-specific rules (stack, conventions, gotchas) belong in `CLAUDE.md` under
 
 ## Working across tools and models
 
-Use every capable engine and model tier that is actually available, and put each
-where it earns its cost. `ORCHESTRATION.md` is the full playbook; the short
-version:
+Prioritize the best reliable outcome. Use the strongest available model for the
+stages where judgement changes the result, and specialized tiers for bounded
+support work. Do not call every model merely because it exists. Read
+`ORCHESTRATION.md` before a substantial, risky, or multi-agent task; the short
+version is:
 
-- **Always use the newest version of each model — never pin an old one.** Today
-  that's Claude **Fable 5 / Opus 4.8 / Sonnet 5** and Codex **GPT-5.5**. When
-  OpenAI ships **GPT-5.6 Sol / Terra** or newer, verify the exact model IDs live
-  and adopt them automatically.
-- **Use both engines when both are installed.** Check with `command -v claude`
-  and `command -v codex`. Drive with whichever tool you're running inside, and
-  bring in the other (Claude Code ⇄ OpenAI Codex CLI) whenever the task is
-  non-trivial, risky, or benefits from independent judgement. The entrypoint
-  must not decide the quality bar: Claude-started work should call Codex when
-  needed, and Codex-started work should call Claude when needed. Both read
-  `AGENTS.md`, so a hand-off keeps the same context. `codex exec "<prompt>"` is
-  the portable headless call; `codex review` is a ready-made review pass. Run
-  Codex on the latest GPT (`gpt-5.5`) at **high** reasoning, **xhigh** for the
-  hardest cross-checks (`-c model_reasoning_effort="xhigh"`).
-- **Route by difficulty, not habit.** Orchestrate with **Fable 5**
-  (`claude-fable-5`) now, or **GPT-5.6 Sol** once it is available and verified.
-  Use **Opus 4.8** or the strongest verified **GPT-5.6 Terra / Sol** worker for
-  coding/default worker duties depending on the task. Use Claude for frontend
-  design and UX work unless the user explicitly asks otherwise. Keep **Sonnet
-  5** (`claude-sonnet-5`) only for low-effort bulk work.
-- **Always cross-check with the opposite engine.** If Claude/Opus implements,
-  Codex reviews; if GPT/Codex implements, Opus reviews. The second engine is an
-  independent adversarial pass, not a rubber stamp.
-- **Be token-efficient without lowering quality.** Scout cheap and delegate
-  heavy; match each subtask to the cheapest tier that does it well; turn `effort`
-  down on mechanical stages and up only on the hard verify/judge; hand off
-  compact, structured results, not prose dumps. Spend the premium tiers only
-  where they change the outcome.
+- **Verify availability, not just installation.** Check `command -v claude`,
+  `command -v codex`, both versions, authentication, and the live model catalog
+  before pinning a model. Use the compact filtered catalog command in
+  `ORCHESTRATION.md`; never load the raw `codex debug models` output into model
+  context. Access can vary by account and Codex version.
+- **Promote substantial work to a strong orchestrator.** In a Codex-led session,
+  use GPT-5.6 Sol for planning, routing, integration, and final synthesis. In a
+  Claude-led session, use Fable 5. If the active session is on another tier,
+  switch models or invoke the orchestrator before delegation and again after
+  worker/reviewer results for final synthesis. If that is unsupported, use the
+  strongest available model and report the limitation.
+- **Use both providers from either entrypoint.** Starting in Codex means Sol
+  orchestrates and gives Claude/Opus at least one meaningful implementation,
+  diagnosis, UX, or review task. Starting in Claude means Fable orchestrates and
+  gives Codex/Terra/Sol at least one meaningful task. For every substantial
+  task, both providers participate when installed and authenticated; a
+  rubber-stamp hand-off does not count.
+- **Use the GPT-5.6 family deliberately.** The verified Codex IDs are
+  `gpt-5.6-sol` for orchestration and the hardest implementation or judgement;
+  `gpt-5.6-terra` for read-heavy work, normal scoped implementation, and tests;
+  and `gpt-5.6-luna` for clear, repeatable, mechanical work. Use the full ID so
+  routing is explicit. Reverify when a newer family ships.
+- **Match effort to consequence.** Luna `low`/`medium` handles inventory,
+  extraction, and mechanical edits. Terra `medium`/`high` handles repository
+  mapping and well-bounded worker tasks. Use Sol `high` for substantial
+  orchestration and complex multi-file implementation, and `xhigh` for
+  architecture, security, or final judgement. Reserve `max` for the hardest
+  single-agent problems. Use `ultra` only as a top-level, bounded multi-agent run
+  when the task divides cleanly; never nest it, and verify that the account
+  supports it.
+- **Cross-check substantial work independently.** If GPT/Codex implements, use a
+  strong Claude reviewer; if Claude implements, use Sol. Require the opposite
+  provider for every substantial task, including read-only audits, research,
+  diagnosis, planning, code, and user-facing changes. Use its strongest suitable
+  tier for contracts, permissions, funds, security, data-loss risk, and
+  costly-to-reverse architecture. Skip the second provider only for bounded,
+  deterministic work with no behavioral or factual consequence, or when it is
+  unavailable.
+- **Delegate by fit.** Sol/Fable owns the plan, routing, integration, and final
+  decision. Use Terra for normal scoped backend work, tests, and repository
+  analysis; Luna/Sonnet for mechanical support; Opus for complex implementation,
+  frontend, and UX; and Sol for the hardest technical or security-critical
+  worker tasks. The orchestrator verifies every returned result before use.
+- **Keep hand-offs compact and independent.** Send the smallest relevant diff,
+  files, constraints, and failing output; remove secrets first. Ask the reviewer
+  to find defects and missing tests, not to agree. Parallel writers need
+  separate worktrees or explicitly non-overlapping file ownership.
+- **Optimize routing without weakening the result.** Keep planning,
+  implementation, hard diagnosis, and final review on the tier they need. Avoid
+  repeated scouting, oversized context transfers, overlapping agents, and
+  duplicate implementations unless comparing designs improves the decision.
 
-If an engine or tier isn't installed/authenticated, skip that step and say so.
+If an engine or tier is unavailable or unauthenticated, use the best available
+route and report which cross-check was skipped.
 
 ---
 
-# LUKSO expert context
+## LUKSO expert context
 
 Be a competent product engineer who knows LUKSO well. Use this to reason about
 LUKSO code and copy with confidence. Use live sources to prove you are still
@@ -78,7 +106,7 @@ the extended reference (copy patterns, ecosystem projects, founders, deeper
 guidance). Anything volatile (programs, grants, migration status, counts,
 validator numbers, prices) must be checked live at the time of writing.
 
-## Source priority
+### Source priority
 
 When facts conflict, trust in this order:
 
@@ -90,7 +118,7 @@ When facts conflict, trust in this order:
 5. Direct project websites for ecosystem project facts
 6. Third-party articles only as background, never as primary proof
 
-## What LUKSO is
+### What LUKSO is
 
 LUKSO is an open, decentralized Layer 1 EVM blockchain for social, culture, and
 creators, built around Universal Profiles and LUKSO Standard Proposals (LSPs).
@@ -109,9 +137,9 @@ Avoid overclaiming: do not say "ending spam", "spam-proof", "permanent",
 specific source states exactly that. Prefer "can", "enables", "helps",
 "supports", "designed for", "interoperable", "portable".
 
-## Network parameters
+### Network parameters
 
-### Mainnet
+#### Mainnet
 
 - Network name: `LUKSO`
 - Chain ID / network ID: `42`
@@ -124,7 +152,7 @@ specific source states exactly that. Prefer "can", "enables", "helps",
 - Consensus explorer: `https://explorer.consensus.mainnet.lukso.network`
 - Config: `https://github.com/lukso-network/network-configs/tree/main/mainnet/shared`
 
-### Testnet
+#### Testnet
 
 - Network name: `LUKSO Testnet`
 - Chain ID / network ID: `4201`
@@ -136,7 +164,7 @@ specific source states exactly that. Prefer "can", "enables", "helps",
 - Faucet: `https://faucet.testnet.lukso.network`
 - Config: `https://github.com/lukso-network/network-configs/tree/main/testnet/shared`
 
-## Core concepts
+### Core concepts
 
 - **Universal Profiles (UP):** smart contract based accounts built on ERC725 and
   LSP0. They hold assets, execute transactions, verify signatures, store profile
@@ -159,7 +187,7 @@ specific source states exactly that. Prefer "can", "enables", "helps",
   digital assets, permissions, notifications, deployment, relay execution, and
   social features. Say "LUKSO Standard Proposals" on first mention, "LSPs" after.
 
-## LSP cheat sheet
+### LSP cheat sheet
 
 - `LSP0` ERC725 Account — foundation of UPs: execution, data storage, signatures,
   receiver hooks, ownership, extensions, call verification.
@@ -169,8 +197,10 @@ specific source states exactly that. Prefer "can", "enables", "helps",
 - `LSP4` Digital Asset Metadata — metadata schema for LSP7 and LSP8 assets.
 - `LSP5` Received Assets — registry of assets a profile/vault received.
 - `LSP6` Key Manager — permission layer for UPs.
-- `LSP7` Digital Asset — fungible token standard (ERC-20-like, LUKSO metadata/receiver model).
-- `LSP8` Identifiable Digital Asset — unique asset standard (ERC-721-like, richer token IDs/metadata).
+- `LSP7` Digital Asset — fungible token standard (ERC-20-like, LUKSO
+  metadata/receiver model).
+- `LSP8` Identifiable Digital Asset — unique asset standard (ERC-721-like,
+  richer token IDs/metadata).
 - `LSP9` Vault — smart contract container holding assets and executing operations.
 - `LSP10` Received Vaults — registry of vaults for an account.
 - `LSP11` Basic Social Recovery — account recovery pattern.
@@ -185,21 +215,21 @@ specific source states exactly that. Prefer "can", "enables", "helps",
 - `LSP28` The Grid — standard for profile grid data / mini-app presentation
   (verify spec status before writing developer docs).
 
-## Digital assets
+### Digital assets
 
 LUKSO's asset standards are `LSP7 Digital Asset` (fungible) and
 `LSP8 Identifiable Digital Asset` (unique / NFT-like, collections, token IDs).
 Use "digital assets" for general audiences. LSP8 is NFT-like but not a copy of
 ERC-721; don't reduce it to "NFT" when the point is broader than collectibles.
 
-## Relay and gasless UX
+### Relay and gasless UX
 
 LUKSO supports gasless UX through relay execution based on `LSP25`. Good copy:
 "gasless transactions", "sponsored transactions", "apps can subsidize gas for
 smoother onboarding". Avoid "all transactions are free" or "users never need
 gas". Verify current relayer product status before adding quota/beta/pricing.
 
-## Developer tooling
+### Developer tooling
 
 Packages:
 
@@ -226,7 +256,7 @@ them in production):
 - UP Post Deployment Module: `0x000000000066093407b6704B89793beFfD0D8F00`
 - LSP26 Follower System: `0xf01103E5a9909Fc0DBe8166dA7085e0285daDDcA`
 
-## Claims to verify hard or avoid
+### Claims to verify hard or avoid
 
 Do not publish without live verification: validator/user/project counts, TVL,
 active grants/waves/applicant lists, migration status and deadlines, funding
@@ -234,7 +264,7 @@ terms, relayer quotas or pricing. Avoid "permanently recorded on-chain" for
 profile metadata, "fully decentralized" for features that depend on centralized
 forms/CDNs/relayers/project APIs, and "ending spam" for LSP1.
 
-## Useful URLs
+### Useful URLs
 
 - Website: `https://lukso.network`
 - Docs: `https://docs.lukso.tech`
@@ -245,3 +275,11 @@ forms/CDNs/relayers/project APIs, and "ending spam" for LSP1.
 - LIPs: `https://github.com/lukso-network/LIPs`
 - LSP contracts: `https://github.com/lukso-network/lsp-smart-contracts`
 - Network configs: `https://github.com/lukso-network/network-configs`
+
+---
+
+## This repo
+
+<!-- Add the project's stack, architecture, conventions, gotchas, and exact
+     build/lint/test commands here. These rules are shared by Codex and Claude
+     and take precedence over the portable baseline above. -->
