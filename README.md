@@ -1,3 +1,5 @@
+<!-- markdownlint-configure-file { "MD013": { "tables": false } } -->
+
 # LUKSO-LLM-Coding-Starterkit
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -16,11 +18,11 @@ left out and flagged as "verify live", so the kit does not go stale.
 ## What's inside
 
 | File | Purpose |
-|------|---------|
+| ------ | --------- |
 | `AGENTS.md` | The canonical baseline: general engineering conventions + concise LUKSO expert context + a short orchestration section. Codex reads this natively; Claude reads it via the import in `CLAUDE.md`. |
-| `CLAUDE.md` | Thin entry point for Claude Code. Imports `AGENTS.md` and leaves a spot for your project-specific rules. |
+| `CLAUDE.md` | Thin entry point for Claude Code. Imports the shared rules from `AGENTS.md`; keep only Claude-specific overrides here. |
 | `LUKSO_CONTEXT.md` | The extended LUKSO reference: concepts, full LSP cheat sheet, tooling, ecosystem projects, example phrasings, and source URLs. Read on demand. |
-| `ORCHESTRATION.md` | How to use both Claude Code and the Codex CLI together, route work across model tiers (Fable 5 / Opus / Sonnet) at their latest versions, and stay token-efficient without lowering quality. |
+| `ORCHESTRATION.md` | How to combine Claude Code with GPT-5.6 Sol, Terra, and Luna; choose reasoning effort; and cross-check important work without wasting quota. |
 | `LICENSE` | MIT — use, modify, and redistribute freely. |
 
 ## How it works
@@ -34,27 +36,31 @@ left out and flagged as "verify live", so the kit does not go stale.
 
 ## Multi-model, multi-tool orchestration
 
-The kit doesn't just carry facts — it tells an assistant how to *work*. When both
-engines are available, use both; and route each subtask to the model tier that
-earns its cost. In short (`ORCHESTRATION.md` has the full playbook):
+The kit doesn't just carry facts — it tells an assistant how to *work*. For
+substantial tasks, both providers collaborate regardless of the entrypoint. Sol
+orchestrates Codex-led work; Fable orchestrates Claude-led work. In short
+(`ORCHESTRATION.md` has the full playbook):
 
-- **Always the newest version, never a pinned old one** — today Claude Fable 5 /
-  Opus 4.8 / Sonnet 5 and Codex GPT-5.5. When GPT-5.6 Sol / Terra or newer
-  models ship, verify their exact IDs live and adopt them automatically.
-- **Use both engines when both are installed** (`command -v claude`,
-  `command -v codex`). Drive with the one you're in, but for non-trivial or
-  risky work bring in the other engine for implementation slices, diagnosis, or
-  adversarial review. Starting in Claude or Codex should not change the quality
-  bar. Both engines read `AGENTS.md`, so context carries over.
-- **Fable 5 orchestrates** (`claude-fable-5`) by default. GPT-5.6 Sol
-  becomes eligible once available and verified. Real coding goes to Opus 4.8 or
-  the strongest verified GPT worker for the task; Claude stays the default for
-  frontend design. Sonnet 5 is only for low-effort bulk work.
-- **Opposite-engine review is mandatory for important work:** if GPT/Codex
-  implemented, Opus reviews; if Claude/Opus implemented, Codex reviews.
-- **Token-efficient by design:** scout cheap and delegate heavy, match each
-  subtask to the cheapest tier that does it well, dial `effort` down on
-  mechanical stages, and spend premium tiers only where they change the outcome.
+- **Verify the active catalog first.** Check both CLI versions, authentication,
+  and the compact filtered Codex catalog from `ORCHESTRATION.md`; installation
+  alone does not prove model access. Do not ingest the raw catalog.
+- **Route GPT-5.6 by task:** Luna (`gpt-5.6-luna`) for clear, repeatable,
+  low-risk work; Terra (`gpt-5.6-terra`) for normal implementation and tests;
+  Sol (`gpt-5.6-sol`) for complex planning, security, architecture, and final
+  judgement. Reverify when a newer family ships.
+- **Match reasoning to responsibility.** Use `low`/`medium` for scoped support,
+  Sol/Fable at high effort for substantial orchestration, and `xhigh` for
+  critical judgement. Reserve `max` for exceptional single-agent problems and
+  `ultra` for bounded top-level work that genuinely benefits from automatic
+  subagents. Never make `ultra` a global default.
+- **Use both providers from either entrypoint.** The Sol/Fable orchestrator gives
+  the opposite provider at least one meaningful worker or review task, then
+  integrates the result. Independent cross-provider review is required for
+  every substantial task and strengthened for contracts, permissions, funds,
+  security, data-loss risk, and costly architecture.
+- **Keep hand-offs focused and safe:** pass a minimal diff or evidence bundle,
+  remove secrets, cap fan-out, prevent overlapping writes, and escalate only one
+  model or effort lever at a time.
 
 ## Install
 
@@ -66,19 +72,24 @@ Copy the context files into the root of your project:
 cp AGENTS.md CLAUDE.md LUKSO_CONTEXT.md ORCHESTRATION.md /path/to/your/repo/
 ```
 
-Then add your project's own rules under the `## This repo` section of
-`CLAUDE.md`. They take precedence over the generic baseline.
+Then replace the `## This repo` section in `AGENTS.md` with the project's stack,
+conventions, gotchas, and build/test commands. Claude receives the same section
+through its import, so the rules need to be maintained only once.
 
 ### Option B: global (every repo on your machine, not committed)
 
 Make the baseline apply everywhere for both tools:
 
 ```bash
+mkdir -p ~/.codex ~/.claude
+
 # Codex reads this globally in every repo
 cp AGENTS.md ~/.codex/AGENTS.md
 
-# Claude Code global memory that imports the same file
-printf '# Global memory\n\n@~/.codex/AGENTS.md\n' > ~/.claude/CLAUDE.md
+# Add the shared import without replacing existing Claude instructions
+touch ~/.claude/CLAUDE.md
+rg -qxF '@~/.codex/AGENTS.md' ~/.claude/CLAUDE.md || \
+  printf '\n@~/.codex/AGENTS.md\n' >> ~/.claude/CLAUDE.md
 ```
 
 `AGENTS.md` is the self-contained baseline. `LUKSO_CONTEXT.md` and
@@ -89,8 +100,9 @@ version-controlled and shared.
 
 ## Customizing
 
-- Put stack, conventions, gotchas, and build/test commands under `## This repo`
-  in `CLAUDE.md` (or in a project `AGENTS.md`).
+- Put shared stack, conventions, gotchas, and build/test commands under
+  `## This repo` in `AGENTS.md`. Put only Claude-specific overrides in
+  `CLAUDE.md`.
 - Keep the LUKSO facts current by trusting live sources over this kit. The
   source priority is listed at the top of `AGENTS.md` and `LUKSO_CONTEXT.md`.
 
@@ -99,9 +111,9 @@ version-controlled and shared.
 This kit is a baseline, not a source of truth. LUKSO facts can change. Always
 verify anything time-sensitive against live sources before publishing:
 
-1. https://lukso.network
-2. https://docs.lukso.tech
-3. https://github.com/lukso-network
+1. <https://lukso.network>
+2. <https://docs.lukso.tech>
+3. <https://github.com/lukso-network>
 
 ## License
 
