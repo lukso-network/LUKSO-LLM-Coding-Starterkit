@@ -86,7 +86,9 @@ version is:
 - **Keep hand-offs compact and independent.** Send the smallest relevant diff,
   files, constraints, and failing output; remove secrets first. Ask the reviewer
   to find defects and missing tests, not to agree. Parallel writers need
-  separate worktrees or explicitly non-overlapping file ownership.
+  separate worktrees or explicitly non-overlapping file ownership. From Codex,
+  prefer `claude-review` when installed: it preflights Claude authentication,
+  captures the current diff, and keeps the review read-only.
 - **Optimize routing without weakening the result.** Keep planning,
   implementation, hard diagnosis, and final review on the tier they need. Avoid
   repeated scouting, oversized context transfers, overlapping agents, and

@@ -23,6 +23,7 @@ left out and flagged as "verify live", so the kit does not go stale.
 | `CLAUDE.md` | Thin entry point for Claude Code. Imports the shared rules from `AGENTS.md`; keep only Claude-specific overrides here. |
 | `LUKSO_CONTEXT.md` | The extended LUKSO reference: concepts, full LSP cheat sheet, tooling, ecosystem projects, example phrasings, and source URLs. Read on demand. |
 | `ORCHESTRATION.md` | How to combine Claude Code with GPT-5.6 Sol, Terra, and Luna; choose reasoning effort; and cross-check important work without wasting quota. |
+| `scripts/claude-review.sh` | Reliable read-only Claude hand-off for Codex-led work, with CLI and authentication preflight checks. |
 | `LICENSE` | MIT — use, modify, and redistribute freely. |
 
 ## How it works
@@ -61,6 +62,11 @@ orchestrates Codex-led work; Fable orchestrates Claude-led work. In short
 - **Keep hand-offs focused and safe:** pass a minimal diff or evidence bundle,
   remove secrets, cap fan-out, prevent overlapping writes, and escalate only one
   model or effort lever at a time.
+- **Use the checked Claude hand-off from Codex:** run `claude-review` (global
+  install) or `./scripts/claude-review.sh` (repo-local) for a read-only Opus
+  review. It detects missing authentication before the paid model call and
+  reports Claude failures directly instead of silently treating the review as
+  complete.
 
 ## Install
 
@@ -97,6 +103,18 @@ rg -qxF '@~/.codex/AGENTS.md' ~/.claude/CLAUDE.md || \
 alongside `AGENTS.md`) so the "read on demand" pointers resolve. You can combine
 both options: global as a baseline, plus a committed copy in the repos you want
 version-controlled and shared.
+
+Install the Codex-to-Claude review helper on your `PATH`:
+
+```bash
+mkdir -p ~/.local/bin
+chmod +x scripts/claude-review.sh
+ln -sf "$(pwd)/scripts/claude-review.sh" ~/.local/bin/claude-review
+claude-review "Read README.md and confirm the review hand-off works. Do not edit."
+```
+
+If `~/.local/bin` is not already on `PATH`, add it to your shell configuration
+before running `claude-review`.
 
 ## Customizing
 

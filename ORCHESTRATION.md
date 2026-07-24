@@ -250,8 +250,20 @@ codex exec -m gpt-5.6-sol -c 'model_reasoning_effort="ultra"' \
 From Codex, call Claude as the independent provider:
 
 ```sh
-# Strong implementation or adversarial review.
+# Preferred: preflight authentication, pin Opus/high, and keep the review
+# read-only. Pass a focused prompt when the default current-diff review is not
+# enough.
+claude-review
+claude-review \
+  "Review the affected auth flow for concrete bugs and missing tests."
+
+# Repo-local fallback when the global helper is not installed.
+./scripts/claude-review.sh
+
+# Minimal direct fallback when neither helper is installed. Supply the relevant
+# diff or file paths in the prompt because this form does not collect evidence.
 claude -p --model claude-opus-4-8 --effort high \
+  --permission-mode dontAsk \
   "Review the current change for concrete bugs, regressions, and missing tests."
 
 # Frontend and UX judgement.
@@ -266,6 +278,20 @@ claude -p --model claude-sonnet-5 --effort low \
 Bare `codex exec` and `codex review` inherit the user's global defaults. Use an
 explicit model and effort when predictable routing matters; otherwise allow the
 orchestrator's verified default to avoid noisy command repetition.
+
+The review helper exits before making a model call when `claude` is missing or
+`claude auth status` does not report `loggedIn: true`. It falls back to
+`$HOME/.local/bin/claude` when Codex's non-interactive shell has a narrower
+`PATH`, captures status plus staged and unstaged diffs itself with read-only Git
+commands, and gives Claude only Read, Grep, and Glob tools. A model entitlement
+or API failure is returned unchanged by Claude Code, so do not misreport it as a
+completed review. Override the pinned route only after verifying availability:
+
+```sh
+CLAUDE_REVIEW_MODEL=claude-opus-4-8 \
+CLAUDE_REVIEW_EFFORT=xhigh \
+  claude-review "Review this security-sensitive change."
+```
 
 ## When to use the opposite provider
 
