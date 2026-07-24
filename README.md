@@ -24,6 +24,7 @@ left out and flagged as "verify live", so the kit does not go stale.
 | `LUKSO_CONTEXT.md` | The extended LUKSO reference: concepts, full LSP cheat sheet, tooling, ecosystem projects, example phrasings, and source URLs. Read on demand. |
 | `ORCHESTRATION.md` | How to combine Claude Code with GPT-5.6 Sol, Terra, and Luna; choose reasoning effort; and cross-check important work without wasting quota. |
 | `scripts/claude-review.sh` | Reliable read-only Claude hand-off for Codex-led work, with CLI and authentication preflight checks. |
+| `scripts/install-global.sh` | Idempotent installer that stores the shared rules and context where Codex and Claude can use them from every repo. |
 | `LICENSE` | MIT — use, modify, and redistribute freely. |
 
 ## How it works
@@ -84,27 +85,21 @@ through its import, so the rules need to be maintained only once.
 
 ### Option B: global (every repo on your machine, not committed)
 
-Make the baseline apply everywhere for both tools:
+Make the full baseline apply everywhere for both tools:
 
 ```bash
-mkdir -p ~/.codex ~/.claude
-
-# Codex reads this globally in every repo
-cp AGENTS.md ~/.codex/AGENTS.md
-
-# Add the shared import without replacing existing Claude instructions
-touch ~/.claude/CLAUDE.md
-rg -qxF '@~/.codex/AGENTS.md' ~/.claude/CLAUDE.md || \
-  printf '\n@~/.codex/AGENTS.md\n' >> ~/.claude/CLAUDE.md
+./scripts/install-global.sh
 ```
 
-`AGENTS.md` is the self-contained baseline. `LUKSO_CONTEXT.md` and
-`ORCHESTRATION.md` are extended references best kept in a repo checkout (or copied
-alongside `AGENTS.md`) so the "read on demand" pointers resolve. You can combine
-both options: global as a baseline, plus a committed copy in the repos you want
-version-controlled and shared.
+The installer copies `AGENTS.md`, `ORCHESTRATION.md`, and `LUKSO_CONTEXT.md` into
+`~/.codex`, installs `claude-review` into `~/.local/bin`, and adds
+`@~/.codex/AGENTS.md` to `~/.claude/CLAUDE.md` exactly once. Existing
+Claude-specific instructions remain untouched. Both Codex and Claude therefore
+load the same baseline in every repo, while the on-demand context paths continue
+to resolve outside this checkout. Differing global Codex context files are
+backed up before replacement.
 
-Install the Codex-to-Claude review helper on your `PATH`:
+For a manual helper-only installation:
 
 ```bash
 mkdir -p ~/.local/bin

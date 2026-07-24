@@ -37,7 +37,8 @@ section takes precedence over the portable baseline.
 Prioritize the best reliable outcome. Use the strongest available model for the
 stages where judgement changes the result, and specialized tiers for bounded
 support work. Do not call every model merely because it exists. Read
-`ORCHESTRATION.md` before a substantial, risky, or multi-agent task; the short
+`ORCHESTRATION.md` before a substantial, risky, or multi-agent task. When this
+baseline is installed globally, read `~/.codex/ORCHESTRATION.md`; the short
 version is:
 
 - **Verify availability, not just installation.** Check `command -v claude`,
@@ -96,6 +97,20 @@ version is:
 
 If an engine or tier is unavailable or unauthenticated, use the best available
 route and report which cross-check was skipped.
+
+### Installing the baseline globally
+
+- When the user asks to install or apply this setup globally, execute
+  `./scripts/install-global.sh` from this checkout. Do not stop after describing
+  the commands.
+- The installer makes the same baseline available in every user repo by copying
+  the shared rules and on-demand context into `~/.codex`, installing
+  `claude-review` into `~/.local/bin`, and adding
+  `@~/.codex/AGENTS.md` to `~/.claude/CLAUDE.md`.
+- Preserve all existing Claude-only instructions. The shared import must occur
+  exactly once; never replace the whole Claude rules file.
+- Verify the installed copies byte-for-byte and confirm a fresh shell resolves
+  the helper before reporting success.
 
 ---
 

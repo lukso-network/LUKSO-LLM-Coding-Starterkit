@@ -36,6 +36,7 @@ echo "Running read-only Claude review with $model at $effort effort..." >&2
   printf '%s\n\n' "$prompt"
   printf '%s\n' \
     "The repository evidence below was captured by the read-only wrapper." \
+    "Untracked paths appear in status but not in Git diffs; inspect them with Read or Glob." \
     "You may use Read, Grep, and Glob for more context. Do not edit files." \
     "" \
     "=== git status --short --branch ==="
