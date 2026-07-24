@@ -1,8 +1,9 @@
 # Claude Code instructions
 
-`AGENTS.md` is the shared source of truth for Claude Code and Codex, including
-the project's `## This repo` rules. `LUKSO_CONTEXT.md` and `ORCHESTRATION.md` are
-read-on-demand references linked from that baseline.
+The general multi-provider baseline is loaded globally through
+`~/.claude/CLAUDE.md`, which imports `~/.codex/AGENTS.md`. This repository adds
+only the LUKSO-specific overlay below. `LUKSO_CONTEXT.md` is the extended
+read-on-demand domain reference.
 
 @AGENTS.md
 

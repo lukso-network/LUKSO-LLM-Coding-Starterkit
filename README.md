@@ -3,71 +3,51 @@
 # LUKSO-LLM-Coding-Starterkit
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Works with Claude Code + Codex](https://img.shields.io/badge/works%20with-Claude%20Code%20%2B%20Codex-8A63D2.svg)](ORCHESTRATION.md)
+[![Works with Claude Code + Codex](https://img.shields.io/badge/works%20with-Claude%20Code%20%2B%20Codex-8A63D2.svg)](https://github.com/JordyDutch/multi-provider-orchestration/blob/main/ORCHESTRATION.md)
 
 Drop-in context that turns AI coding assistants (Claude Code, OpenAI Codex, and
 any tool that reads `AGENTS.md`) into a competent LUKSO engineer in any repo.
 
 It ships stable, portable LUKSO knowledge (network parameters, LSP standards,
 developer tooling, core contract addresses, source priority, and claims to
-verify), a small set of general engineering conventions, and guidance for
-working across **both engines and multiple model tiers** efficiently. Volatile
-facts (programs, grants, migration status, counts, prices) are intentionally
-left out and flagged as "verify live", so the kit does not go stale.
+verify) as an overlay on the general
+[multi-provider orchestration](https://github.com/JordyDutch/multi-provider-orchestration)
+setup. Volatile facts (programs, grants, migration status, counts, prices) are
+intentionally left out and flagged as "verify live", so the kit does not go
+stale.
 
 ## What's inside
 
 | File | Purpose |
 | ------ | --------- |
-| `AGENTS.md` | The canonical baseline: general engineering conventions + concise LUKSO expert context + a short orchestration section. Codex reads this natively; Claude reads it via the import in `CLAUDE.md`. |
-| `CLAUDE.md` | Thin entry point for Claude Code. Imports the shared rules from `AGENTS.md`; keep only Claude-specific overrides here. |
+| `AGENTS.md` | LUKSO-specific overlay loaded on top of the globally installed general baseline. |
+| `CLAUDE.md` | Thin Claude Code entry point that imports the local LUKSO overlay. |
 | `LUKSO_CONTEXT.md` | The extended LUKSO reference: concepts, full LSP cheat sheet, tooling, ecosystem projects, example phrasings, and source URLs. Read on demand. |
-| `ORCHESTRATION.md` | How to combine Claude Code with GPT-5.6 Sol, Terra, and Luna; choose reasoning effort; and cross-check important work without wasting quota. |
-| `scripts/claude-review.sh` | Reliable read-only Claude hand-off for Codex-led work, with CLI and authentication preflight checks. |
-| `scripts/install-global.sh` | Idempotent installer that stores the shared rules and context where Codex and Claude can use them from every repo. |
+| `scripts/install-global.sh` | Installs the general orchestration dependency, then stores the LUKSO context alongside it. |
 | `LICENSE` | MIT — use, modify, and redistribute freely. |
 
 ## How it works
 
-- **Codex** discovers `AGENTS.md` automatically (repo root, walking up to the git
-  root) and merges it with any other `AGENTS.md` files.
-- **Claude Code** reads `CLAUDE.md`, which `@`-imports `AGENTS.md`, so the same
-  context loads for both tools from a single source.
-- `AGENTS.md` points to `LUKSO_CONTEXT.md` and `ORCHESTRATION.md` for depth, read
-  on demand.
+- The general installer stores the provider-neutral rules in
+  `~/.codex/AGENTS.md` and the playbook in `~/.codex/ORCHESTRATION.md`.
+- **Codex** automatically combines that global baseline with this repo's local
+  `AGENTS.md` LUKSO overlay.
+- **Claude Code** loads the same global baseline through
+  `~/.claude/CLAUDE.md`, then imports the local overlay through this repo's
+  `CLAUDE.md`.
+- The LUKSO overlay points to `LUKSO_CONTEXT.md` for extended domain depth.
 
 ## Multi-model, multi-tool orchestration
 
-The kit doesn't just carry facts — it tells an assistant how to *work*. For
-substantial tasks, both providers collaborate regardless of the entrypoint. Sol
-orchestrates Codex-led work; Fable orchestrates Claude-led work. In short
-(`ORCHESTRATION.md` has the full playbook):
+The general repository is the single source of truth for model routing,
+delegation, cross-provider review, and hand-off commands. Sol owns Codex-led
+work and Fable owns Claude-led work, but ownership does not lock out the other
+orchestrator: Sol can call `fable-review` for complex code or architecture
+review, while Fable can use Sol for the corresponding Codex-side judgement.
 
-- **Verify the active catalog first.** Check both CLI versions, authentication,
-  and the compact filtered Codex catalog from `ORCHESTRATION.md`; installation
-  alone does not prove model access. Do not ingest the raw catalog.
-- **Route GPT-5.6 by task:** Luna (`gpt-5.6-luna`) for clear, repeatable,
-  low-risk work; Terra (`gpt-5.6-terra`) for normal implementation and tests;
-  Sol (`gpt-5.6-sol`) for complex planning, security, architecture, and final
-  judgement. Reverify when a newer family ships.
-- **Match reasoning to responsibility.** Use `low`/`medium` for scoped support,
-  Sol/Fable at high effort for substantial orchestration, and `xhigh` for
-  critical judgement. Reserve `max` for exceptional single-agent problems and
-  `ultra` for bounded top-level work that genuinely benefits from automatic
-  subagents. Never make `ultra` a global default.
-- **Use both providers from either entrypoint.** The Sol/Fable orchestrator gives
-  the opposite provider at least one meaningful worker or review task, then
-  integrates the result. Independent cross-provider review is required for
-  every substantial task and strengthened for contracts, permissions, funds,
-  security, data-loss risk, and costly architecture.
-- **Keep hand-offs focused and safe:** pass a minimal diff or evidence bundle,
-  remove secrets, cap fan-out, prevent overlapping writes, and escalate only one
-  model or effort lever at a time.
-- **Use the checked Claude hand-off from Codex:** run `claude-review` (global
-  install) or `./scripts/claude-review.sh` (repo-local) for a read-only Opus
-  review. It detects missing authentication before the paid model call and
-  reports Claude failures directly instead of silently treating the review as
-  complete.
+Read the full
+[orchestration playbook](https://github.com/JordyDutch/multi-provider-orchestration/blob/main/ORCHESTRATION.md)
+for current routing and verification rules.
 
 ## Install
 
@@ -76,40 +56,35 @@ orchestrates Codex-led work; Fable orchestrates Claude-led work. In short
 Copy the context files into the root of your project:
 
 ```bash
-cp AGENTS.md CLAUDE.md LUKSO_CONTEXT.md ORCHESTRATION.md /path/to/your/repo/
+cp AGENTS.md CLAUDE.md LUKSO_CONTEXT.md /path/to/your/lukso-repo/
 ```
 
-Then replace the `## This repo` section in `AGENTS.md` with the project's stack,
-conventions, gotchas, and build/test commands. Claude receives the same section
-through its import, so the rules need to be maintained only once.
+Install the general baseline once with `./scripts/install-global.sh`, then
+replace the `## This repo` section in the copied `AGENTS.md` with the project's
+stack, conventions, gotchas, and build/test commands.
 
 ### Option B: global (every repo on your machine, not committed)
 
-Make the full baseline apply everywhere for both tools:
+Install or refresh the general baseline and its LUKSO reference:
 
 ```bash
 ./scripts/install-global.sh
 ```
 
-The installer copies `AGENTS.md`, `ORCHESTRATION.md`, and `LUKSO_CONTEXT.md` into
-`~/.codex`, installs `claude-review` into `~/.local/bin`, and adds
-`@~/.codex/AGENTS.md` to `~/.claude/CLAUDE.md` exactly once. Existing
-Claude-specific instructions remain untouched. Both Codex and Claude therefore
-load the same baseline in every repo, while the on-demand context paths continue
-to resolve outside this checkout. Differing global Codex context files are
-backed up before replacement.
+The installer uses a sibling `multi-provider-orchestration` checkout when
+available, honors `MULTI_PROVIDER_ORCHESTRATION_DIR`, or clones the general repo
+into `~/.local/share`. It runs the general installer first, then installs
+`LUKSO_CONTEXT.md` under `~/.codex`. Existing Claude instructions remain
+untouched, and differing context files are backed up before replacement.
 
-For a manual helper-only installation:
+A managed cached clone is fast-forwarded when clean. Local cache changes are
+never overwritten; an incomplete cache produces an explicit recovery message.
 
-```bash
-mkdir -p ~/.local/bin
-chmod +x scripts/claude-review.sh
-ln -sf "$(pwd)/scripts/claude-review.sh" ~/.local/bin/claude-review
-claude-review "Read README.md and confirm the review hand-off works. Do not edit."
-```
+The general installer also provides `claude-review`, `fable-review`, and
+`sol-review` for symmetric read-only cross-provider review.
 
-If `~/.local/bin` is not already on `PATH`, add it to your shell configuration
-before running `claude-review`.
+The LUKSO overlay itself remains repo-local so unrelated repositories receive
+the general orchestration rules without LUKSO-specific instructions.
 
 ## Customizing
 
