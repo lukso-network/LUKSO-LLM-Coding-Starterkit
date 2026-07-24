@@ -171,6 +171,21 @@ OpenAI recommends comparing representative GPT-5.6 tasks at the same effort and
 one level lower. Treat that as an optional evaluation after the workflow works,
 not as a blanket instruction to down-route; quality remains the constraint.
 
+## Global installation
+
+When the user asks to make this setup available in every repo, run:
+
+```sh
+./scripts/install-global.sh
+```
+
+The installer stores `AGENTS.md`, this playbook, and `LUKSO_CONTEXT.md` under
+`~/.codex`, installs `claude-review` under `~/.local/bin`, and adds the shared
+Codex rules import to `~/.claude/CLAUDE.md` exactly once. It preserves existing
+Claude-only instructions and backs up differing global Codex context before
+replacement. Verify the installed copies and fresh-shell helper resolution;
+do not merely return these commands to the user.
+
 ## Configuration and commands
 
 A quality-first Codex default for general software work is Sol at high:
