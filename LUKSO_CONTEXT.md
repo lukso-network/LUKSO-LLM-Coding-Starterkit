@@ -216,12 +216,34 @@ Useful repos:
 
 Core mainnet addresses that are useful for developer context:
 
-- LSP23 Linked Contracts Factory:
+- LSP23 Linked Contracts Factory V2 (new profiles):
+  `0x2302222D55e2087a5e092E57e1D35Ed24C4123E3`
+  Deployed on LUKSO and most chains with the UP contracts (see
+  deployments/DEPLOYED_CHAINS.md in lsp-smart-contracts). On a chain without it,
+  deploy it first (see the LSP23 package README in lsp-smart-contracts).
+- LSP23 Linked Contracts Factory V1 (existing V1 profiles only):
   `0x2300000A84D25dF63081feAa37ba6b62C4c89a30`
 - UP Post Deployment Module:
   `0x000000000066093407b6704B89793beFfD0D8F00`
 - LSP26 Follower System:
   `0xf01103E5a9909Fc0DBe8166dA7085e0285daDDcA`
+
+LSP23 factory rules (a profile's address depends on its factory):
+
+- Deploy new profiles with V2. V1 leaves the profile's initialization calldata
+  out of the address salt, so others can occupy V1-predicted addresses by
+  front-running or by deploying first on another chain.
+- An existing profile keeps the factory it was created with, forever.
+  Re-create it on another chain only with its stored factory address and exact
+  deployment calldata (V1 for existing V1 profiles). Never swap, default,
+  migrate or overwrite a stored factory; a record without one is V1, derived
+  when reading.
+- Adoption check: if code already exists at a V1-predicted address, treat it as
+  the profile only if the factory's `DeployedERC1167Proxies` event has
+  `primaryContractDeploymentInit.initializationCalldata` byte-equal to
+  `initialize(0x000000000066093407b6704B89793beFfD0D8F00)` and
+  `pendingOwner()` returns zero. Checks of `owner()`, `pendingOwner()` or
+  `AddressPermissions[]` alone miss some attacks.
 
 Do not publish implementation contract addresses in public-facing output unless
 it is explicitly developer documentation and the addresses were rechecked
