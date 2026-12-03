@@ -175,9 +175,26 @@ Repos:
 Core mainnet addresses (recheck against docs/package constants before relying on
 them in production):
 
-- LSP23 Linked Contracts Factory: `0x2300000A84D25dF63081feAa37ba6b62C4c89a30`
+- LSP23 Linked Contracts Factory V2: `0x2302222D55e2087a5e092E57e1D35Ed24C4123E3`
+  (new profiles; deployed on LUKSO and most chains with the UP contracts)
+- LSP23 Linked Contracts Factory V1: `0x2300000A84D25dF63081feAa37ba6b62C4c89a30`
+  (existing V1 profiles only)
 - UP Post Deployment Module: `0x000000000066093407b6704B89793beFfD0D8F00`
 - LSP26 Follower System: `0xf01103E5a9909Fc0DBe8166dA7085e0285daDDcA`
+
+LSP23 factory rules (a profile's address depends on its factory):
+
+- Deploy new profiles with V2. V1 leaves the profile's init calldata out of the
+  address salt, so others can occupy V1-predicted addresses.
+- An existing profile keeps the factory it was created with. Re-create it on
+  another chain only with its stored factory and exact deployment calldata
+  (V1 for existing V1 profiles). Never swap, default or overwrite a stored
+  factory; a record without one is V1.
+- Code already at a V1-predicted address: adopt it only if the factory's
+  `DeployedERC1167Proxies` event has
+  `primaryContractDeploymentInit.initializationCalldata` byte-equal to
+  `initialize(0x000000000066093407b6704B89793beFfD0D8F00)` and
+  `pendingOwner()` is zero. `owner()` and permission checks alone miss attacks.
 
 ### Claims to verify hard or avoid
 
